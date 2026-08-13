@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>caffeine-clock · live caffeine dashboard</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">☕</span>
+    <div>
+      <h1>caffeine-clock</h1>
+      <p class="subtitle">Local-first caffeine half-life tracker</p>
+    </div>
+  </div>
+  <nav>
+    <a class="navlink active" href="/">Live</a>
+    <a class="navlink" href="/history">History</a>
+    <a class="navlink" href="/settings">Settings</a>
+  </nav>
+</header>
+
+<main class="grid">
+  <!-- Score hero -->
+  <section class="card hero">
+    <div class="score-ring">
+      <svg width="120" height="120" viewBox="0 0 120 120">
+        <circle cx="60" cy="60" r="52" class="ring-bg" />
+        <circle cx="60" cy="60" r="52" class="ring-fg" id="score-ring-fg" />
+      </svg>
+      <div class="score-num" id="score-num">—</div>
+    </div>
+    <div class="hero-text">
+      <div class="hero-label">Daily caffeine wellness score</div>
+      <div class="verdict" id="verdict">Loading…</div>
+      <div class="hero-stats">
+        <div><span id="current-mg">—</span><label>mg now</label></div>
+        <div><span id="bedtime-mg">—</span><label>mg at bedtime</label></div>
+        <div><span id="today-mg">—</span><label>mg today</label></div>
+        <div><span id="hours-to-bed">—</span><label>h to bed</label></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick log -->
+  <section class="card">
+    <h2>Log a drink</h2>
+    <div class="quick-grid">
+      <button class="quick" data-cat="coffee" data-mg="95" data-oz="8">
+        <div class="emoji">☕</div><div>Brewed coffee</div><div class="mg">95mg</div>
+      </button>
+      <button class="quick" data-cat="espresso" data-mg="64" data-oz="1">
+        <div class="emoji">⚡</div><div>Espresso shot</div><div class="mg">64mg</div>
+      </button>
+      <button class="quick" data-cat="latte" data-mg="75" data-oz="8">
+        <div class="emoji">🥛</div><div>Latte</div><div class="mg">75mg</div>
+      </button>
+      <button class="quick" data-cat="cold_brew" data-mg="200" data-oz="12">
+        <div class="emoji">🧊</div><div>Cold brew</div><div class="mg">200mg</div>
+      </button>
+      <button class="quick" data-cat="tea_green" data-mg="28" data-oz="8">
+        <div class="emoji">🍵</div><div>Green tea</div><div class="mg">28mg</div>
+      </button>
+      <button class="quick" data-cat="tea_black" data-mg="47" data-oz="8">
+        <div class="emoji">🫖</div><div>Black tea</div><div class="mg">47mg</div>
+      </button>
+      <button class="quick" data-cat="matcha" data-mg="70" data-oz="4">
+        <div class="emoji">🍃</div><div>Matcha</div><div class="mg">70mg</div>
+      </button>
+      <button class="quick" data-cat="energy_drink" data-mg="80" data-oz="8">
+        <div class="emoji">🛢️</div><div>Energy drink</div><div class="mg">80mg</div>
+      </button>
+      <button class="quick" data-cat="pre_workout" data-mg="200" data-oz="8">
+        <div class="emoji">🏋️</div><div>Pre-workout</div><div class="mg">200mg</div>
+      </button>
+      <button class="quick" data-cat="soda" data-mg="34" data-oz="12">
+        <div class="emoji">🥤</div><div>Cola</div><div class="mg">34mg</div>
+      </button>
+      <button class="quick" data-cat="dark_choc" data-mg="25" data-oz="1">
+        <div class="emoji">🍫</div><div>Dark chocolate</div><div class="mg">25mg</div>
+      </button>
+      <button class="quick" data-cat="decaf" data-mg="2" data-oz="8">
+        <div class="emoji">😴</div><div>Decaf</div><div class="mg">2mg</div>
+      </button>
+    </div>
+    <details class="custom-log">
+      <summary>Custom amount / past time</summary>
+      <form id="custom-form">
+        <label>Name <input name="name" placeholder="e.g. Morning cortado" /></label>
+        <label>Caffeine (mg) <input name="caffeine_mg" type="number" min="0" max="1000" step="1" required /></label>
+        <label>Volume (oz) <input name="volume_oz" type="number" min="0" step="0.5" /></label>
+        <label>When
+          <input name="consumed_at" type="datetime-local" />
+        </label>
+        <label class="full">Notes <textarea name="notes" rows="2"></textarea></label>
+        <button type="submit">Log it</button>
+      </form>
+    </details>
+  </section>
+
+  <!-- Decay chart -->
+  <section class="card chart-card">
+    <h2>Caffeine in your system</h2>
+    <p class="muted small" id="chart-sub">Exponential decay from your last 12 hours of intake through bedtime.</p>
+    <canvas id="curve" width="900" height="320"></canvas>
+    <div class="legend">
+      <span><i class="dot dot-curve"></i> Caff in system</span>
+      <span><i class="dot dot-target"></i> Sleep target</span>
+      <span><i class="dot dot-bed"></i> Bedtime</span>
+      <span><i class="dot dot-limit"></i> Daily limit</span>
+    </div>
+  </section>
+
+  <!-- Score axes -->
+  <section class="card">
+    <h2>Score breakdown</h2>
+    <ul class="axes" id="axes"></ul>
+  </section>
+
+  <!-- Cutoff / recommendations -->
+  <section class="card">
+    <h2>Cutoff window</h2>
+    <p id="cutoff-body" class="cutoff-body">Calculating…</p>
+    <p class="muted small">Based on your sensitivity and the standard 100mg dose. Adjust your bedtime in <a href="/settings">Settings</a>.</p>
+  </section>
+
+  <!-- Insights -->
+  <section class="card wide">
+    <h2>Insights</h2>
+    <ul class="insights" id="insights"></ul>
+  </section>
+
+  <!-- Today's drinks -->
+  <section class="card wide">
+    <h2>Today's log</h2>
+    <div class="drink-list" id="drinks-today"><p class="muted">Nothing logged yet today.</p></div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

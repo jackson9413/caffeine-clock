@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>caffeine-clock · history</title>
+<link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo">☕</span>
+    <div>
+      <h1>caffeine-clock</h1>
+      <p class="subtitle">7-day rolling stats &amp; full log</p>
+    </div>
+  </div>
+  <nav>
+    <a class="navlink" href="/">Live</a>
+    <a class="navlink active" href="/history">History</a>
+    <a class="navlink" href="/settings">Settings</a>
+  </nav>
+</header>
+
+<main class="grid">
+  <section class="card wide">
+    <h2>7-day intake</h2>
+    <div class="stat-strip">
+      <div><span id="weekly-total">—</span><label>mg this week</label></div>
+      <div><span id="weekly-avg">—</span><label>mg / day avg</label></div>
+      <div><span id="peak-day">—</span><label>peak day</label></div>
+    </div>
+    <canvas id="week" width="900" height="240"></canvas>
+  </section>
+
+  <section class="card wide">
+    <h2>All drinks</h2>
+    <div class="actions">
+      <a class="btn" href="/api/export?format=json">Export JSON</a>
+      <a class="btn" href="/api/export?format=md">Export Markdown</a>
+    </div>
+    <table class="drink-table" id="all-drinks">
+      <thead>
+        <tr><th>When</th><th>Name</th><th>Category</th><th>mg</th><th>oz</th><th>Notes</th><th></th></tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+</main>
+
+<script src="/static/history.js"></script>
+</body>
+</html>
